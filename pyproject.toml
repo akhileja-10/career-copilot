@@ -11,6 +11,7 @@ dependencies = [
     "fastapi>=0.168.1",
     "pdfplumber>=0.11.11",
     "python-multipart>=0.0.34",
+    "streamlit>=1.68.0",
     "uvicorn>=0.57.0",
 ]
 
