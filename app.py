@@ -16,11 +16,15 @@ if st.button("Analyze"):
         resume_text = extract_text(resume_file)
         result = match_resume(resume_text, job_text)
 
+        st.metric("Overall match", f"{result['overall']}%")
+        st.progress(result["overall"] / 100)
+        if result["few_skills"]:
+            st.info("Few known skills were found in this job description, so the overall score relies mostly on meaning match.")
+
         c1, c2, c3 = st.columns(3)
         c1.metric("Skill match", f"{result['score']}%")
         c2.metric("Text similarity", f"{result['text_similarity']}%")
         c3.metric("Meaning match", f"{result['semantic_score']}%")
-        st.progress(result["score"] / 100)
 
         col1, col2 = st.columns(2)
         with col1:
@@ -33,4 +37,4 @@ if st.button("Analyze"):
         with st.expander("See how each requirement matched"):
             for d in result["semantic_details"]:
                 st.write(f"**{d['requirement']}**")
-                st.caption(f"Closest resume line ({d['similarity']}): {d['best_resume_line']}")
+                st.caption(f"{d['label']} match ({d['similarity']}): {d['best_resume_line']}")

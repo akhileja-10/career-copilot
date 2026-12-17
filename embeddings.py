@@ -22,13 +22,44 @@ def split_chunks(text, min_len=25):
     text = text.replace("(cid:127)", "\n").replace("•", "\n")
     parts = re.split(r"\n+|(?<=[.!?])\s+", text)
     return [p.strip() for p in parts if len(p.strip()) >= min_len]
+LOW, HIGH = 0.55, 0.85
 
+
+def calibrate(sim):
+    return max(0, min(100, round((sim - LOW) / (HIGH - LOW) * 100)))
+
+
+def label(sim):
+    if sim >= 0.75:
+        return "Strong"
+    if sim >= 0.65:
+        return "Partial"
+    return "Weak"
 
 def semantic_match(resume_text, job_text):
     resume_chunks = split_chunks(resume_text)
     job_chunks = split_chunks(job_text)
     if not resume_chunks or not job_chunks:
         return {"semantic_score": 0, "details": []}
+
+    R = embed(resume_chunks)
+    J = embed(job_chunks)
+    sims = J @ R.T
+    best_idx = sims.argmax(axis=1)
+    best_sim = sims.max(axis=1)
+
+    details = []
+    for i, chunk in enumerate(job_chunks):
+        sim = float(best_sim[i])
+        details.append({
+            "requirement": chunk,
+            "best_resume_line": resume_chunks[best_idx[i]],
+            "similarity": round(sim, 2),
+            "label": label(sim),
+        })
+
+    score = round(sum(calibrate(float(s)) for s in best_sim) / len(best_sim))
+    return {"semantic_score": score, "details": details}
 
     R = embed(resume_chunks)
     J = embed(job_chunks)

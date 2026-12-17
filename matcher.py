@@ -19,11 +19,22 @@ def match_resume(resume_text, job_text):
         score = round(len(matched) / len(job_skills) * 100)
     else:
         score = 0
-        semantic = semantic_match(resume_text, job_text)
+
+    semantic = semantic_match(resume_text, job_text)
+
+    few_skills = len(job_skills) < 3
+    if few_skills:
+        overall = semantic["semantic_score"]
+    else:
+        overall = round(0.5 * score + 0.5 * semantic["semantic_score"])
 
     return {
+        "overall": overall,
+        "few_skills": few_skills,
         "score": score,
         "text_similarity": text_similarity(resume_clean, job_clean),
+        "semantic_score": semantic["semantic_score"],
+        "semantic_details": semantic["details"],
         "matched": sorted(matched),
         "missing": sorted(missing),
         "extra": sorted(extra),
