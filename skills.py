@@ -37,5 +37,6 @@ SKILLS = {
     "eda": ["exploratory data analysis"],
     "etl": [],
     "statistics": ["statistical analysis"],
-    "streamlit": [],
+    "streamlit": [],"spring boot": ["springboot"] ,
+    "hibernate": [],
 }
