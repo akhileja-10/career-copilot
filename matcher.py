@@ -1,6 +1,7 @@
 from analyzer import clean_text, find_skills
 from pdf_reader import extract_text
 from similarity import text_similarity
+from embeddings import semantic_match
 
 
 def match_resume(resume_text, job_text):
@@ -18,6 +19,7 @@ def match_resume(resume_text, job_text):
         score = round(len(matched) / len(job_skills) * 100)
     else:
         score = 0
+        semantic = semantic_match(resume_text, job_text)
 
     return {
         "score": score,
